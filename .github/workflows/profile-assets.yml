@@ -1,0 +1,44 @@
+name: Refresh profile assets
+
+on:
+  schedule:
+    - cron: "0 */12 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Contribution snake
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake.svg?color_snake=#7C3AED&color_dots=#EBEDF0,#C7D2FE,#818CF8,#A855F7,#DB2777
+            dist/snake-dark.svg?color_snake=#67E8F9&color_dots=#161B22,#312E81,#6D28D9,#C026D3,#F472B6
+
+      # The hosted card service times out often. A copy kept in this repo never shows
+      # a broken image; if a download fails the job stops and the old copy stays.
+      - name: Snapshot languages card
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          api="https://github-readme-stats.vercel.app/api"
+          look="hide_border=true&bg_color=135,0B1020,1A1240&title_color=A5B4FC&text_color=E2E8F0"
+          get() { curl -fsS --retry 6 --retry-all-errors --retry-delay 10 -o "$1" "$2"; }
+          get dist/langs.svg "$api/top-langs/?username=$OWNER&layout=compact&langs_count=8&$look"
+          grep -q "<svg" dist/langs.svg && ! grep -q "Something went wrong" dist/langs.svg
+
+      - name: Publish to the output branch
+        run: |
+          cd dist
+          git init -q -b output
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Refresh profile assets"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" output
