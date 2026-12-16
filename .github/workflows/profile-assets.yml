@@ -21,7 +21,7 @@ jobs:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
             dist/snake.svg?color_snake=#7C3AED&color_dots=#EBEDF0,#C7D2FE,#818CF8,#A855F7,#DB2777
-            dist/snake-dark.svg?color_snake=#67E8F9&color_dots=#161B22,#312E81,#6D28D9,#C026D3,#F472B6
+            dist/snake-dark.svg?color_snake=#67E8F9&color_dots=#161B22,#4F46E5,#8B5CF6,#D946EF,#F472B6
 
       # The hosted card service times out often. A copy kept in this repo never shows
       # a broken image; if a download fails the job stops and the old copy stays.
